@@ -14,7 +14,8 @@ Stuur bestanden en tekst tussen je telefoon en je pc via een QR-code. **Rechtstr
 - **Ook de verbindingsgegevens zijn versleuteld.** De link in de QR-code ziet er zo uit: `https://dscdrop.web.app/#<kamer>.<sleutel>`. Alles na de `#` stuurt een browser nooit naar een server. De AES-256-GCM-sleutel bestaat dus alleen in de QR-code en op je twee apparaten; Firestore ziet alleen onleesbare tekst.
 - **Kortstondig:** een "kamer" in Firestore verloopt na 10 minuten en wordt verwijderd zodra de apparaten verbonden zijn. De beveiligingsregels dwingen af dat er per kamer precies één antwoord kan komen en dat kamers niet op te vragen zijn als lijst.
 - **Wantrouwig ontvangen:** alles wat binnenkomt wordt gecontroleerd. Bestandsnamen worden ontdaan van paden (`../../`), ontvangen bestanden worden alleen als download aangeboden en nooit automatisch geopend, en tekst wordt nooit als HTML getoond.
-- Strenge beveiligingsheaders (CSP, HSTS, geen iframes). De Firebase-sleutel werkt alleen vanaf dscdrop.web.app en alleen voor Firestore.
+- Strenge beveiligingsheaders (CSP, HSTS, geen iframes).
+- De Firebase-sleutel in de code is geen geheim (zo werkt Firebase op het web). Hij is in Google Cloud beperkt tot de Firestore-API en tot dscdrop.web.app, zodat hij niet voor andere Firebase-diensten te misbruiken is. Firestore zelf wordt beschermd door de beveiligingsregels in `firestore.rules`.
 
 **Reserveroute (relay):** lukt een directe verbinding niet (bijvoorbeeld de ene op wifi en de andere op de kabel, of een streng bedrijfs- of schoolnetwerk), dan gaat de verbinding via een gratis TURN-relay van Metered (500 MB per maand; is dat op, dan valt DSC Drop terug op alleen directe verbindingen). Die stuurt alleen de al versleutelde pakketjes door: hij kan de bestanden niet lezen en slaat niets op. Werkt de directe route wel, dan wordt de relay niet gebruikt.
 
