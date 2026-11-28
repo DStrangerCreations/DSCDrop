@@ -4,6 +4,7 @@ import { applyI18n, getLang, initLang, setLang, t, type Key, type Lang } from ".
 import { importeerSleutel, leesUitnodiging, nieuweSleutel, ontsleutel, randomId, uitnodigingLink, versleutel } from "./crypto";
 import { leesAanbod, maakKamer, stuurAntwoord, verwijderKamer, wachtOpAntwoord } from "./signaling";
 import { Verbinding, type Gebeurtenissen, type Inkomend } from "./peer";
+import { haalIceServers } from "./ice";
 import { apparaatNaam, deelTekst, formatBytes, MAX_BESTAND } from "./protocol";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -46,9 +47,9 @@ async function startHost() {
   $("qr").classList.remove("verlopen");
   $("qr").replaceChildren();
   try {
-    const sleutel = await nieuweSleutel();
+    const [sleutel, ice] = await Promise.all([nieuweSleutel(), haalIceServers()]);
     const kamer = randomId();
-    const { v, aanbod } = await Verbinding.host(gebeurtenissen());
+    const { v, aanbod } = await Verbinding.host(gebeurtenissen(), ice);
     verbinding = v;
     await metTimeout(maakKamer(kamer, await versleutel(sleutel.key, aanbod)));
     opruimen.push(() => void verwijderKamer(kamer));
@@ -87,12 +88,13 @@ async function startGast(kamer: string, raw: string) {
   history.replaceState(null, "", location.pathname);
   toon("verbinden");
   try {
+    const ice = haalIceServers(); // in parallel with reading the room; never rejects
     const key = await importeerSleutel(raw);
     const versleuteld = await metTimeout(leesAanbod(kamer));
     if (!versleuteld) return fout("fout.verlopen");
     let aanbod: string;
     try { aanbod = await ontsleutel(key, versleuteld); } catch { return fout("fout.ongeldig"); }
-    const { v, antwoord } = await Verbinding.gast(aanbod, gebeurtenissen());
+    const { v, antwoord } = await Verbinding.gast(aanbod, gebeurtenissen(), await ice);
     verbinding = v;
     await metTimeout(stuurAntwoord(kamer, await versleutel(key, antwoord)));
     const t1 = setTimeout(() => { if (!isOpen()) fout("fout.verbinding"); }, VERBIND_TIMEOUT_MS);

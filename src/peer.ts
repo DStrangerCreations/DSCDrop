@@ -1,17 +1,14 @@
 /*
  * The WebRTC connection and the transfer of files and text over its data channel.
  * Files travel directly between the two devices, encrypted by WebRTC (DTLS); no server
- * ever stores them. Without a relay (TURN) server some strict networks can't connect –
- * the UI then says so.
+ * ever stores them. When a network blocks the direct route, a TURN relay (see ice.ts)
+ * forwards the still-encrypted packets.
  */
 import { CHUNK, MAX_BESTAND, leesControl, stukken, type Control } from "./protocol";
 import { randomId } from "./crypto";
 
-// Public STUN servers: only used to discover how the devices can reach each other.
-const ICE: RTCIceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
-
 /** Waits until the browser has gathered its connection candidates (non-trickle: one offer/answer each). */
-function verzameld(pc: RTCPeerConnection, maxMs = 4000): Promise<void> {
+function verzameld(pc: RTCPeerConnection, maxMs = 5000): Promise<void> {
   if (pc.iceGatheringState === "complete") return Promise.resolve();
   return new Promise((klaar) => {
     const t = setTimeout(klaar, maxMs); // enough candidates by then in practice
@@ -37,22 +34,23 @@ export interface Gebeurtenissen {
 }
 
 export class Verbinding {
-  readonly pc = new RTCPeerConnection({ iceServers: ICE });
+  readonly pc: RTCPeerConnection;
   private kanaal!: RTCDataChannel;
   private inkomend: Inkomend | null = null;
   private wachtrij: { id: string; bestand: File }[] = [];
   private bezig = false;
   private gestopt = new Set<string>();
 
-  private constructor(private ev: Gebeurtenissen) {
+  private constructor(private ev: Gebeurtenissen, iceServers: RTCIceServer[]) {
+    this.pc = new RTCPeerConnection({ iceServers });
     this.pc.addEventListener("connectionstatechange", () => {
       if (["failed", "closed", "disconnected"].includes(this.pc.connectionState)) this.ev.dicht();
     });
   }
 
   /** Host side: creates the channel and the offer (SDP). */
-  static async host(ev: Gebeurtenissen): Promise<{ v: Verbinding; aanbod: string }> {
-    const v = new Verbinding(ev);
+  static async host(ev: Gebeurtenissen, ice: RTCIceServer[]): Promise<{ v: Verbinding; aanbod: string }> {
+    const v = new Verbinding(ev, ice);
     v.koppel(v.pc.createDataChannel("drop", { ordered: true }));
     await v.pc.setLocalDescription(await v.pc.createOffer());
     await verzameld(v.pc);
@@ -60,8 +58,8 @@ export class Verbinding {
   }
 
   /** Guest side: answers the host's offer. */
-  static async gast(aanbod: string, ev: Gebeurtenissen): Promise<{ v: Verbinding; antwoord: string }> {
-    const v = new Verbinding(ev);
+  static async gast(aanbod: string, ev: Gebeurtenissen, ice: RTCIceServer[]): Promise<{ v: Verbinding; antwoord: string }> {
+    const v = new Verbinding(ev, ice);
     v.pc.addEventListener("datachannel", (e) => v.koppel(e.channel));
     await v.pc.setRemoteDescription(JSON.parse(aanbod));
     await v.pc.setLocalDescription(await v.pc.createAnswer());

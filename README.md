@@ -16,7 +16,7 @@ Stuur bestanden en tekst tussen je telefoon en je pc via een QR-code. **Rechtstr
 - **Wantrouwig ontvangen:** alles wat binnenkomt wordt gecontroleerd. Bestandsnamen worden ontdaan van paden (`../../`), ontvangen bestanden worden alleen als download aangeboden en nooit automatisch geopend, en tekst wordt nooit als HTML getoond.
 - Strenge beveiligingsheaders (CSP, HSTS, geen iframes). De Firebase-sleutel werkt alleen vanaf dscdrop.web.app en alleen voor Firestore.
 
-**Goed om te weten:** directe verbindingen werken vrijwel altijd op hetzelfde wifi-netwerk. Sommige bedrijfs-, school- of mobiele netwerken blokkeren ze; daar is een "relay"-server (TURN) voor nodig, en die heeft DSC Drop bewust niet.
+**Reserveroute (relay):** lukt een directe verbinding niet (bijvoorbeeld de ene op wifi en de andere op de kabel, of een streng bedrijfs- of schoolnetwerk), dan gaat de verbinding via een gratis TURN-relay van Metered (500 MB per maand; is dat op, dan valt DSC Drop terug op alleen directe verbindingen). Die stuurt alleen de al versleutelde pakketjes door: hij kan de bestanden niet lezen en slaat niets op. Werkt de directe route wel, dan wordt de relay niet gebruikt.
 
 ## Techniek
 Vite + TypeScript zonder framework, Firebase (alleen Firestore, voor het "voorstellen" van de apparaten), WebRTC-datachannels, Web Crypto (AES-GCM), `qrcode`. Tweetalig (NL/EN, volgt je browser) met licht en donker thema.
@@ -26,7 +26,7 @@ Vite + TypeScript zonder framework, Firebase (alleen Firestore, voor het "voorst
 | `src/crypto.ts` | Sleutels, versleutelen, uitnodigingslinks |
 | `src/signaling.ts` | De kortstondige Firestore-kamer |
 | `src/peer.ts` | WebRTC-verbinding, verzenden met tegendruk (*backpressure*) en ontvangen |
-| `src/protocol.ts` | Berichten op het datakanaal en de controle daarvan |
+| `src/ice.ts` | STUN-servers en de TURN-relay als reserveroute || `src/protocol.ts` | Berichten op het datakanaal en de controle daarvan |
 | `src/main.ts` | De schermen en de lijst met overdrachten |
 
 ## Ontwikkelen
@@ -43,7 +43,6 @@ firebase deploy --only firestore:rules --account HBLegandary@live.nl
 npm run build
 firebase deploy --only hosting --account HBLegandary@live.nl
 ```
-
 ---
 
 © 2026 DStrangerCreations. De code staat openbaar om te bekijken; hergebruik is niet toegestaan zonder toestemming.
