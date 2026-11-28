@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DSC Drop</title>
+    <meta name="description" content="Stuur bestanden en tekst tussen je telefoon en pc via een QR-code – rechtstreeks en versleuteld, zonder server of account." />
+    <meta name="theme-color" content="#0090F8" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/dsc-icoon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/dsc-icoon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/dsc-icoon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-in">
+        <a class="brand" href="/" aria-label="DSC Drop">
+          <span class="mono logo">[DSC]<span class="cur">_</span></span>
+          <span class="brand-name">Drop</span>
+        </a>
+        <div class="top-actions">
+          <div class="seg seg-sm" id="lang" role="group" aria-label="Language">
+            <button type="button" data-lang="nl">NL</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <button type="button" class="icon-btn" id="theme" data-i18n-title="theme">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="intro">
+        <h1><span class="hl">Drop</span></h1>
+        <p data-i18n="tagline"></p>
+      </div>
+
+      <!-- host: QR code to scan -->
+      <section id="scherm-start" class="duo" hidden>
+        <div class="card qr-card">
+          <h2 class="eyebrow mono" data-i18n="scan"></h2>
+          <div class="qr" id="qr" aria-live="polite"></div>
+          <div class="link-rij">
+            <input id="link" readonly aria-label="Link" />
+            <button type="button" class="btn" id="kopieer" data-i18n="kopieer"></button>
+          </div>
+          <p class="status"><span class="dot"></span><span id="start-status" data-i18n="maken"></span></p>
+          <button type="button" class="link-btn" id="nieuwe-code" data-i18n="nieuweCode"></button>
+        </div>
+        <div class="card">
+          <h2 class="eyebrow mono" data-i18n="stappenTitel"></h2>
+          <ol class="stappen">
+            <li data-i18n="stap1"></li>
+            <li data-i18n="stap2"></li>
+            <li data-i18n="stap3"></li>
+          </ol>
+          <p class="privacy" data-i18n="privacy"></p>
+        </div>
+      </section>
+
+      <!-- guest: connecting -->
+      <section id="scherm-verbinden" class="card midden" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 data-i18n="verbinden"></h2>
+        <p data-i18n="verbindenUitleg"></p>
+      </section>
+
+      <!-- connected: send and receive -->
+      <section id="scherm-verbonden" hidden>
+        <div class="balk">
+          <p><span class="dot ok"></span><span data-i18n="verbondenMet"></span> <strong id="apparaat">…</strong></p>
+          <button type="button" class="btn" id="verbreek" data-i18n="verbreken"></button>
+        </div>
+        <div class="duo">
+          <div class="card">
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="bestanden" multiple hidden />
+              <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-5 5m5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <strong data-i18n="kies"></strong>
+              <span data-i18n="kiesKlein"></span>
+            </label>
+            <form class="tekst-rij" id="tekst-form">
+              <textarea id="tekst" rows="2" maxlength="10000" data-i18n-ph="tekstPh" aria-label="Tekst"></textarea>
+              <button type="submit" class="btn primary" data-i18n="stuur"></button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 class="eyebrow mono" data-i18n="overdrachten"></h2>
+            <p class="leeg" id="leeg" data-i18n="leeg"></p>
+            <ul class="lijst" id="lijst" aria-live="polite"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- error -->
+      <section id="scherm-fout" class="card midden" hidden>
+        <h2 data-i18n="foutTitel"></h2>
+        <p id="fout-tekst"></p>
+        <button type="button" class="btn primary" id="opnieuw" data-i18n="opnieuw"></button>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <a href="https://dscportfolio.web.app" class="mono">[DSC]_</a> Drop ·
+        <a href="https://github.com/DStrangerCreations/DSCDrop" data-i18n="bron"></a>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
