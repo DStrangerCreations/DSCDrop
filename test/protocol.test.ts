@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { CHUNK, MAX_BESTAND, apparaatNaam, formatBytes, isWebLink, leesControl, stukken, veiligeNaam } from "../src/protocol";
+import { CHUNK, MAX_BESTAND, apparaatNaam, deelTekst, formatBytes, isWebLink, leesControl, stukken, veiligeNaam } from "../src/protocol";
+
+describe("deelTekst", () => {
+  it("finds http(s) links inside text and keeps trailing punctuation out", () => {
+    expect(deelTekst("Kijk op https://dscportfolio.web.app, echt!")).toEqual([
+      { tekst: "Kijk op ", link: false }, { tekst: "https://dscportfolio.web.app", link: true }, { tekst: ", echt!", link: false },
+    ]);
+  });
+  it("never turns other schemes or HTML into links", () => {
+    expect(deelTekst("javascript:alert(1) <img src=x onerror=alert(1)>").every((d) => !d.link)).toBe(true);
+    expect(deelTekst('http://a.nl"onmouseover="x').find((d) => d.link)?.tekst).toBe("http://a.nl");
+  });
+});
 
 describe("leesControl", () => {
   it("accepts valid messages", () => {

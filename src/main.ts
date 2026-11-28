@@ -4,7 +4,7 @@ import { applyI18n, getLang, initLang, setLang, t, type Key, type Lang } from ".
 import { importeerSleutel, leesUitnodiging, nieuweSleutel, ontsleutel, randomId, uitnodigingLink, versleutel } from "./crypto";
 import { leesAanbod, maakKamer, stuurAntwoord, verwijderKamer, wachtOpAntwoord } from "./signaling";
 import { Verbinding, type Gebeurtenissen, type Inkomend } from "./peer";
-import { apparaatNaam, formatBytes, isWebLink, MAX_BESTAND } from "./protocol";
+import { apparaatNaam, deelTekst, formatBytes, MAX_BESTAND } from "./protocol";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SCHERMEN = ["start", "verbinden", "verbonden", "fout"] as const;
@@ -208,13 +208,15 @@ function klaarOntvangen(b: Inkomend, blob: Blob) {
 function tekstItem(tekst: string, uit: boolean) {
   const li = nieuwItem(`tekst ${uit ? "uit" : "in"}`);
   const bericht = el("div", "bericht");
-  if (isWebLink(tekst)) {
-    const a = el("a", "", tekst.trim());
-    a.href = tekst.trim();
+  // Links inside the text become clickable (http/https only); everything else stays plain text
+  for (const deel of deelTekst(tekst)) {
+    if (!deel.link) { bericht.append(deel.tekst); continue; }
+    const a = el("a", "", deel.tekst);
+    a.href = deel.tekst;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     bericht.append(a);
-  } else bericht.textContent = tekst;
+  }
   const acties = el("div", "acties");
   const kopieer = el("button", "btn", t("kopieerTekst"));
   kopieer.type = "button";
@@ -304,7 +306,12 @@ applyI18n();
 koppelTaalEnThema();
 koppelUi();
 
-const uitnodiging = leesUitnodiging(location.hash);
-if (uitnodiging) void startGast(uitnodiging.kamer, uitnodiging.sleutel);
-else if (location.hash) { history.replaceState(null, "", location.pathname); fout("fout.ongeldig"); }
-else void startHost();
+/** Reads an invite from the address bar: on load, and when a new link is opened in an already open tab. */
+function volgUitnodiging(): boolean {
+  const uitnodiging = leesUitnodiging(location.hash);
+  if (uitnodiging) { ruimOp(); void startGast(uitnodiging.kamer, uitnodiging.sleutel); return true; }
+  if (location.hash) { history.replaceState(null, "", location.pathname); fout("fout.ongeldig"); return true; }
+  return false;
+}
+addEventListener("hashchange", () => void volgUitnodiging());
+if (!volgUitnodiging()) void startHost();

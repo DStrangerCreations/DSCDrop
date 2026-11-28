@@ -79,3 +79,17 @@ export function apparaatNaam(ua: string): string {
 
 /** Only http(s) links in received text become clickable. */
 export const isWebLink = (s: string) => /^https?:\/\/\S+$/i.test(s.trim());
+
+/** Splits text into plain parts and http(s) links, so the UI can build safe DOM nodes (never HTML). */
+export function deelTekst(tekst: string): { tekst: string; link: boolean }[] {
+  const delen: { tekst: string; link: boolean }[] = [];
+  let laatste = 0;
+  for (const m of tekst.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+    const url = m[0].replace(/[.,;:!?)\]]+$/, ""); // trailing punctuation belongs to the sentence
+    if (m.index > laatste) delen.push({ tekst: tekst.slice(laatste, m.index), link: false });
+    delen.push({ tekst: url, link: true });
+    laatste = m.index + url.length;
+  }
+  if (laatste < tekst.length) delen.push({ tekst: tekst.slice(laatste), link: false });
+  return delen;
+}

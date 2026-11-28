@@ -66,6 +66,8 @@ button,input,textarea{font:inherit;color:inherit}
 /* ---------- connected ---------- */
 .balk{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .balk p{margin:0;display:flex;align-items:center}
+/* flex drops the space between the label and the device name */
+.balk p strong{margin-left:.35em}
 .dropzone{display:grid;justify-items:center;gap:6px;text-align:center;padding:36px 18px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--soft);transition:border-color .2s,background .2s}
 .dropzone svg{color:var(--blue);margin-bottom:6px}
 .dropzone strong{color:var(--ink);font-size:16px}
