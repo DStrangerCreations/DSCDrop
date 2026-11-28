@@ -14,7 +14,7 @@ Stuur bestanden en tekst tussen je telefoon en je pc via een QR-code. **Rechtstr
 - **Ook de verbindingsgegevens zijn versleuteld.** De link in de QR-code ziet er zo uit: `https://dscdrop.web.app/#<kamer>.<sleutel>`. Alles na de `#` stuurt een browser nooit naar een server. De AES-256-GCM-sleutel bestaat dus alleen in de QR-code en op je twee apparaten; Firestore ziet alleen onleesbare tekst.
 - **Kortstondig:** een "kamer" in Firestore verloopt na 10 minuten en wordt verwijderd zodra de apparaten verbonden zijn. De beveiligingsregels dwingen af dat er per kamer precies één antwoord kan komen en dat kamers niet op te vragen zijn als lijst.
 - **Wantrouwig ontvangen:** alles wat binnenkomt wordt gecontroleerd. Bestandsnamen worden ontdaan van paden (`../../`), ontvangen bestanden worden alleen als download aangeboden en nooit automatisch geopend, en tekst wordt nooit als HTML getoond.
-- Strenge beveiligingsheaders (CSP, HSTS, geen iframes, geen referrer).
+- Strenge beveiligingsheaders (CSP, HSTS, geen iframes). De Firebase-sleutel werkt alleen vanaf dscdrop.web.app en alleen voor Firestore.
 
 **Goed om te weten:** directe verbindingen werken vrijwel altijd op hetzelfde wifi-netwerk. Sommige bedrijfs-, school- of mobiele netwerken blokkeren ze; daar is een "relay"-server (TURN) voor nodig, en die heeft DSC Drop bewust niet.
 

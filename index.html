@@ -6,7 +6,8 @@
     <title>DSC Drop</title>
     <meta name="description" content="Stuur bestanden en tekst tussen je telefoon en pc via een QR-code – rechtstreeks en versleuteld, zonder server of account." />
     <meta name="theme-color" content="#0090F8" />
-    <meta name="referrer" content="no-referrer" />
+    <!-- Only the origin goes along (needed for the API key restriction); the fragment with the key never does -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href="/dsc-icoon.svg" type="image/svg+xml" />
     <link rel="icon" href="/dsc-icoon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/dsc-icoon-192.png" />
