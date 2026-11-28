@@ -50,7 +50,7 @@ async function startHost() {
     const kamer = randomId();
     const { v, aanbod } = await Verbinding.host(gebeurtenissen());
     verbinding = v;
-    await maakKamer(kamer, await versleutel(sleutel.key, aanbod));
+    await metTimeout(maakKamer(kamer, await versleutel(sleutel.key, aanbod)));
     opruimen.push(() => void verwijderKamer(kamer));
 
     const link = uitnodigingLink(location.origin, kamer, sleutel.raw);
@@ -88,13 +88,13 @@ async function startGast(kamer: string, raw: string) {
   toon("verbinden");
   try {
     const key = await importeerSleutel(raw);
-    const versleuteld = await leesAanbod(kamer);
+    const versleuteld = await metTimeout(leesAanbod(kamer));
     if (!versleuteld) return fout("fout.verlopen");
     let aanbod: string;
     try { aanbod = await ontsleutel(key, versleuteld); } catch { return fout("fout.ongeldig"); }
     const { v, antwoord } = await Verbinding.gast(aanbod, gebeurtenissen());
     verbinding = v;
-    await stuurAntwoord(kamer, await versleutel(key, antwoord));
+    await metTimeout(stuurAntwoord(kamer, await versleutel(key, antwoord)));
     const t1 = setTimeout(() => { if (!isOpen()) fout("fout.verbinding"); }, VERBIND_TIMEOUT_MS);
     opruimen.push(() => clearTimeout(t1));
   } catch (e) {
@@ -104,6 +104,11 @@ async function startGast(kamer: string, raw: string) {
 }
 
 const isOpen = () => !$("scherm-verbonden").hidden;
+
+/** Firestore keeps retrying while offline; give up after a while with a clear message instead of a spinner. */
+function metTimeout<T>(p: Promise<T>, ms = 15_000): Promise<T> {
+  return Promise.race([p, new Promise<never>((_, nee) => setTimeout(() => nee(new Error("timeout")), ms))]);
+}
 
 /* ================================================================ transfers */
 

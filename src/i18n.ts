@@ -42,7 +42,6 @@ const nl = {
   "fout.verbroken": "De verbinding is verbroken.",
   verlopen: "Deze code is verlopen.",
   theme: "Licht of donker",
-  bron: "broncode op GitHub",
 };
 
 const en: Record<keyof typeof nl, string> = {
@@ -84,7 +83,6 @@ const en: Record<keyof typeof nl, string> = {
   "fout.verbroken": "The connection was closed.",
   verlopen: "This code has expired.",
   theme: "Light or dark",
-  bron: "source code on GitHub",
 };
 
 export type Key = keyof typeof nl;
