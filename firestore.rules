@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// =====================================================================
+//  DSC Drop only uses Firestore to introduce two devices to each other:
+//  one short-lived document per connection, kamers/{room}, holding the
+//  ENCRYPTED offer and answer (the key is only in the QR code).
+//  No accounts, no files, no personal data.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function geldigeKamer(kamer) {
+      return kamer.matches('^[A-Za-z0-9_-]{22}$'); // 128 random bits: impossible to guess
+    }
+
+    match /kamers/{kamer} {
+      // Only someone who knows the room id (= scanned the QR) can read it; rooms can never be listed.
+      allow get: if geldigeKamer(kamer);
+      allow list: if false;
+
+      // The PC creates the room with its encrypted offer and an expiry of at most ~10 minutes.
+      allow create: if geldigeKamer(kamer)
+        && request.resource.data.keys().hasOnly(['aanbod', 'verloopt'])
+        && request.resource.data.aanbod is string
+        && request.resource.data.aanbod.size() < 20000
+        && request.resource.data.verloopt is timestamp
+        && request.resource.data.verloopt > request.time
+        && request.resource.data.verloopt <= request.time + duration.value(11, 'm');
+
+      // The phone adds its encrypted answer exactly once, before the room expires.
+      allow update: if resource.data.verloopt > request.time
+        && !('antwoord' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['antwoord'])
+        && request.resource.data.antwoord is string
+        && request.resource.data.antwoord.size() < 20000;
+
+      // Cleaning up after connecting (or giving up) is fine for whoever knows the id.
+      allow delete: if geldigeKamer(kamer);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
