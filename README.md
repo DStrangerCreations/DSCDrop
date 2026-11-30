@@ -20,7 +20,7 @@ Stuur bestanden en tekst tussen je telefoon en je pc via een QR-code. **Rechtstr
 **Reserveroute (relay):** lukt een directe verbinding niet (bijvoorbeeld de ene op wifi en de andere op de kabel, of een streng bedrijfs- of schoolnetwerk), dan gaat de verbinding via een gratis TURN-relay van Metered (500 MB per maand; is dat op, dan valt DSC Drop terug op alleen directe verbindingen). Die stuurt alleen de al versleutelde pakketjes door: hij kan de bestanden niet lezen en slaat niets op. Werkt de directe route wel, dan wordt de relay niet gebruikt.
 
 ## Techniek
-Vite + TypeScript zonder framework, Firebase (alleen Firestore, voor het "voorstellen" van de apparaten), WebRTC-datachannels, Web Crypto (AES-GCM), `qrcode`. Tweetalig (NL/EN, volgt je browser) met licht en donker thema.
+Vite + TypeScript zonder framework, Firebase (alleen Firestore, voor het "voorstellen" van de apparaten), WebRTC-datachannels, Web Crypto (AES-GCM), `qrcode`. Tweetalig (standaard Engels, met een NL-knop) met licht en donker thema.
 
 | Bestand | Inhoud |
 |---|---|

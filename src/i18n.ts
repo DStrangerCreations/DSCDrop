@@ -1,5 +1,5 @@
 // UI strings in Dutch and English. Elements opt in with data-i18n="key";
-// the first visit follows the browser language, after that the visitor's choice.
+// English by default; after the first switch the visitor's choice is remembered.
 
 export type Lang = "nl" | "en";
 
@@ -89,13 +89,12 @@ export type Key = keyof typeof nl;
 const TEKSTEN: Record<Lang, Record<Key, string>> = { nl, en };
 const STORE = "dscdrop.lang";
 
-let lang: Lang = "nl";
+let lang: Lang = "en";
 
 export function initLang() {
   let opgeslagen: string | null = null;
   try { opgeslagen = localStorage.getItem(STORE); } catch { /* storage blocked */ }
-  lang = opgeslagen === "nl" || opgeslagen === "en" ? opgeslagen
-    : navigator.languages?.some((l) => l.toLowerCase().startsWith("nl")) ? "nl" : "en";
+  lang = opgeslagen === "nl" || opgeslagen === "en" ? opgeslagen : "en"; // English unless the visitor picked Dutch
 }
 
 export const getLang = () => lang;
